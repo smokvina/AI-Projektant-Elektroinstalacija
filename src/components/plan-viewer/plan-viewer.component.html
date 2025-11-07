@@ -1,0 +1,68 @@
+<div class="w-full h-full relative bg-gray-800 rounded-lg overflow-hidden shadow-2xl" (click)="selectElement(null)">
+  @if (imageUrl(); as url) {
+    <img [src]="url" alt="Uploaded wall" class="w-full h-full object-contain absolute inset-0 z-0">
+  } @else {
+    <div class="w-full h-full flex items-center justify-center text-gray-500">
+      <p>Upload an image to see the plan</p>
+    </div>
+  }
+
+  @if (plan(); as p) {
+    <div class="absolute inset-0 z-10">
+      @for (element of p.elementi; track element.id) {
+        @if (elementPositions().has(element.id)) {
+          @let pos = elementPositions().get(element.id)!;
+          <div 
+            class="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group" 
+            [style.top]="pos.top"
+            [style.left]="pos.left"
+            (click)="$event.stopPropagation(); selectElement(element)">
+            <div 
+              [class]="'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ' + 
+              (selectedElement()?.id === element.id ? 'bg-blue-500 scale-125' : 'bg-gray-900/80 backdrop-blur-sm group-hover:bg-blue-600 group-hover:scale-110')">
+              <app-icon [name]="getIconForElement(element)" class="w-6 h-6 text-white"></app-icon>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <!-- Details Panel -->
+  @if (selectedElement(); as el) {
+    <div 
+      class="absolute bottom-4 left-4 right-4 md:left-auto md:max-w-md bg-gray-900/80 backdrop-blur-md p-5 rounded-lg border border-gray-700 shadow-lg z-20 animate-fade-in"
+      (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-blue-400">{{ el.podTip }}</h3>
+          <p class="text-gray-300">{{ el.opis }}</p>
+        </div>
+        <button (click)="selectElement(null)" class="text-gray-400 hover:text-white transition">&times;</button>
+      </div>
+      <div class="mt-4 space-y-3 text-sm">
+        @if (el.napomenaZanat) {
+          <div>
+            <h4 class="font-semibold text-gray-400">Pravilo struke:</h4>
+            <p class="text-gray-200">{{ el.napomenaZanat }}</p>
+          </div>
+        }
+        @if (el.napomenaTrend) {
+          <div>
+            <h4 class="font-semibold text-gray-400">Moderni trend:</h4>
+            <p class="text-gray-200">{{ el.napomenaTrend }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+<style>
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
